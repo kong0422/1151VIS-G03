@@ -4,7 +4,7 @@ import { ref, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
 import { useTip } from '../utils/useTip'
 import ChartTip from './ChartTip.vue'
-import { CAND } from '../data/polls'
+import { election } from '../store/election'
 
 const props = defineProps({ groups: { type: Array, required: true } })
 const el = ref(null)
@@ -14,19 +14,18 @@ const { tip, show, hide } = useTip(wrap)
 const tipOf = (g, r, active) => ({
   title: `${g.label}｜${r.label}`,
   sub: `n=${r.n}${r.n < 50 ? '（樣本數少於 50，僅供參考）' : ''}`,
-  rows: COLS.map(c => ({ color: c.color, label: c.name, value: `${r.pct[c.k].toFixed(1)}%`, bold: c.k === active })),
-  notes: ['同一列四個比例加總為 100%']
+  rows: cols().map(c => ({ color: c.color, label: c.name, value: `${r.pct[c.k].toFixed(1)}%`, bold: c.k === active })),
+  notes: ['同一列比例加總約為 100%（四捨五入）']
 })
-const COLS = [
-  { k: 'chiang', name: '蔣萬安', color: CAND.chiang.color },
-  { k: 'chen', name: '陳時中', color: CAND.chen.color },
-  { k: 'huang', name: '黃珊珊', color: CAND.huang.color },
-  { k: 'und', name: '未表態', color: 'var(--mute)' }
-]
+const cols = () => {
+  const { KEYS, CAND } = election.value
+  return [...KEYS.map(k => ({ k, name: CAND[k].plain, color: CAND[k].color })), { k: 'und', name: '未表態', color: 'var(--mute)' }]
+}
 
 function draw() {
   const svg = d3.select(el.value); svg.selectAll('*').remove()
   hide()
+  const COLS = cols()
   const W = 920, lw = 230, cw = (W - lw - 10) / COLS.length, rh = 28, gh = 26, top = 30
   let y = top
   COLS.forEach((c, i) => svg.append('text').attr('x', lw + cw * i + cw / 2).attr('y', 18).attr('text-anchor', 'middle')
@@ -55,7 +54,7 @@ function draw() {
   })
   svg.attr('viewBox', `0 0 ${W} ${y}`)
 }
-onMounted(draw); watch(() => props.groups, draw)
+onMounted(draw); watch(() => [props.groups, election.value], draw)
 </script>
 
 <template>

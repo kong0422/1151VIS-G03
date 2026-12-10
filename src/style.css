@@ -29,7 +29,8 @@ ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
 #app{min-height:100vh;display:flex;flex-direction:column}
 main{width:85%;flex:1}
 .site-header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.site-header nav{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:16px}
+.site-header nav{max-width:1140px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto;flex:1}
 .site-header a{color:var(--mute);text-decoration:none;font-size:100%;padding:12px 12px;white-space:nowrap;border-bottom:2px solid transparent}
 .site-header a:hover{color:var(--fg)}
 .site-header a.router-link-exact-active{color:var(--fg);font-weight:600;border-bottom-color:var(--fg)}
@@ -63,6 +64,7 @@ main{width:85%;flex:1}
 .chip.chiang{color:var(--c1)}
 .chip.chen{color:var(--c2)}
 .chip.huang{color:var(--c3t)}
+.chip.shen{color:var(--c2)}
 .chip.miss{border-color:var(--bad)}
 
 
@@ -117,3 +119,31 @@ main{width:85%;flex:1}
 /* 表格內標籤的 tooltip */
 .chip[data-tip]{position:relative;cursor:help}
 .chip[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:5}
+
+/* ===== 摘要卡片 tooltip ===== */
+.kpi{position:relative}
+.kpi.has-tip{cursor:help}
+.kpi.has-tip:hover,.kpi.has-tip:focus{border-color:var(--fg);outline:none}
+.kpi-i{font-style:normal;margin-left:4px;font-size:85%}
+.kpi-tip{display:none;position:absolute;z-index:8;left:0;top:calc(100% + 6px);width:290px;max-width:90vw;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
+.kpi.has-tip:hover .kpi-tip,.kpi.has-tip:focus .kpi-tip{display:block}
+.kpi-tip b{display:block;font-size:12px}
+.kpi-tip span,.kpi-tip .muted{color:var(--mute)}
+.kpi-tip table{min-width:0;width:100%;margin-top:4px;font-size:12px}
+.kpi-tip td{padding:2px 4px;white-space:nowrap;border-bottom:0;text-align:left}
+.kpi-tip td.v{text-align:right;font-weight:700}
+.kpi-tip td.e{text-align:right;color:var(--mute)}
+.kpi-tip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.kpi-tip .n{margin-top:3px;color:var(--mute);white-space:normal}
+.kpis .kpi:nth-last-child(-n+2) .kpi-tip{left:auto;right:0}
+
+/* ===== 選舉切換：固定在畫面左側，不隨捲軸移動（跟著視窗走） ===== */
+.election-switch{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.election-switch button{display:flex;flex-direction:column;align-items:center;gap:0;border:1px solid transparent;background:transparent;color:var(--fg);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;line-height:1.3}
+.election-switch button b{font-size:115%}
+.election-switch button span{color:var(--mute);font-size:75%}
+.election-switch button:hover{border-color:var(--fg)}
+.election-switch button.on{background:var(--fg);color:var(--bg)}
+.election-switch button.on span{color:var(--bg);opacity:.8}
+@media (max-width:1100px){.election-switch{padding:4px;gap:4px;left:4px}.election-switch button{padding:6px 7px}.election-switch button span{display:none}}
+.map-style{margin-right:10px}

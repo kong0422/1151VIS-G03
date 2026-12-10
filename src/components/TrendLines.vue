@@ -1,15 +1,18 @@
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
 import { useTip } from '../utils/useTip'
 import ChartTip from './ChartTip.vue'
-import { TREND, TREND_X } from '../data/voters'
+import { election } from '../store/election'
 
 const el = ref(null)
 const wrap = ref(null)
 const { tip, show, hide } = useTip(wrap)
 
+const TREND = computed(() => election.value.TREND)
+
 function tipOf(s, i) {
+  const TREND_X = election.value.TREND_X
   const v = s.y[i]
   let prev = null
   for (let j = i - 1; j >= 0; j--) if (s.y[j] != null) { prev = j; break }
@@ -20,18 +23,18 @@ function tipOf(s, i) {
   }
   return { title: s.name, sub: `調查時點：${TREND_X[i]}`, rows }
 }
-// 預設只顯示：20–29 歲三位候選人＋30–39 歲黃珊珊
-const DEFAULT_ON = ['20–29 歲：蔣萬安', '20–29 歲：陳時中', '20–29 歲：黃珊珊', '30–39 歲：黃珊珊']
-const visible = ref([...DEFAULT_ON])
+// 預設顯示的線條依選舉而不同（2022：4 條；2026 只有 4 條，全部顯示）
+const visible = ref([...election.value.TREND_DEFAULT])
 const toggle = name => {
   visible.value = visible.value.includes(name) ? visible.value.filter(n => n !== name) : [...visible.value, name]
 }
-const reset = () => { visible.value = [...DEFAULT_ON] }
-const showAll = () => { visible.value = TREND.map(s => s.name) }
+const reset = () => { visible.value = [...election.value.TREND_DEFAULT] }
+const showAll = () => { visible.value = TREND.value.map(s => s.name) }
 
 function draw() {
   const svg = d3.select(el.value); svg.selectAll('*').remove()
   hide()
+  const { TREND, TREND_X } = election.value
   const W = 920, H = 340, m = { t: 14, r: 20, b: 30, l: 44 }
   svg.attr('viewBox', `0 0 ${W} ${H}`)
   const x = d3.scalePoint().domain(TREND_X).range([m.l + 20, W - m.r - 20])
@@ -65,6 +68,7 @@ function draw() {
 }
 onMounted(draw)
 watch(visible, draw)
+watch(() => election.value, () => { visible.value = [...election.value.TREND_DEFAULT]; draw() })
 </script>
 
 <template>
@@ -79,7 +83,7 @@ watch(visible, draw)
     <button type="button" class="lg-link" @click="showAll">全部顯示</button>
     <button type="button" class="lg-link" @click="reset">恢復預設</button>
   </div>
-  <p class="note">點擊圖例可開關該條線。顏色＝候選人（藍：蔣萬安、綠：陳時中、黃：黃珊珊）；實線＝20–29 歲，虛線＝30–39 歲。游標移到圓點上可看詳細數字。</p>
+  <p class="note">點擊圖例可開關該條線。{{ election.TREND_LEGEND }} 游標移到圓點上可看詳細數字。</p>
   <div ref="wrap" class="chart-wrap">
     <svg ref="el" role="img" aria-label="TVBS 民調年齡層支持度趨勢"></svg>
     <ChartTip :tip="tip" />

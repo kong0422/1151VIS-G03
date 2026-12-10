@@ -3,7 +3,7 @@ import { ref, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
 import { useTip } from '../utils/useTip'
 import ChartTip from './ChartTip.vue'
-import { KEYS, CAND, ACTUAL } from '../data/polls'
+import { election } from '../store/election'
 import { fmt } from '../utils/stats'
 
 const props = defineProps({ rows: { type: Array, required: true } })
@@ -12,10 +12,11 @@ const wrap = ref(null)
 const { tip, show, hide } = useTip(wrap)
 
 function tipOf(k, s, v) {
+  const { CAND, ACTUAL, META } = election.value
   if (s.actual) return {
     title: CAND[k].name, sub: '實際開票',
     rows: [{ color: CAND[k].color, label: '實際得票率', value: `${v.toFixed(2)}%` }],
-    notes: ['三人合計 99.36%，其餘為其他候選人']
+    notes: [META.actualNote]
   }
   const err = v - ACTUAL[k]
   return {
@@ -32,12 +33,14 @@ function draw() {
   const svg = d3.select(el.value)
   svg.selectAll('*').remove()
   hide()
+  const { KEYS, CAND, ACTUAL } = election.value
   const W = 920, H = 430, m = { t: 16, r: 10, b: 118, l: 42 }
   svg.attr('viewBox', `0 0 ${W} ${H}`)
   const series = [...props.rows.map(r => ({ k: r.short, r })), { k: '實際開票', actual: true }]
   const x0 = d3.scaleBand().domain(KEYS).range([m.l, W - m.r]).paddingInner(0.1)
   const x1 = d3.scaleBand().domain(series.map(s => s.k)).range([0, x0.bandwidth()]).padding(0.08)
-  const y = d3.scaleLinear().domain([0, 45]).range([H - m.b, m.t])
+  const yMax = Math.ceil((d3.max([...props.rows.flatMap(r => KEYS.map(k => r.v[k])), ...KEYS.map(k => ACTUAL[k])]) + 2) / 5) * 5
+  const y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t])
 
   svg.append('g').selectAll('line').data(y.ticks(9)).join('line')
     .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--line)')
@@ -66,7 +69,7 @@ function draw() {
 }
 
 onMounted(draw)
-watch(() => props.rows, draw)
+watch(() => [props.rows, election.value], draw)
 </script>
 
 <template>

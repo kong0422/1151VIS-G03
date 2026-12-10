@@ -1,20 +1,21 @@
 <script setup>
 // 100% 堆疊長條圖：rows = [{label, n, pct:{chiang, chen, huang, und}}]
 // 滑鼠移到色塊或列名上會顯示 tooltip（該列四個比例，目前所在色塊會加粗）
-import { ref, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
-import { CAND } from '../data/polls'
+import { election } from '../store/election'
 
 const props = defineProps({ rows: { type: Array, required: true } })
 const el = ref(null)
 const wrap = ref(null)
 const tip = ref(null)   // { x, y, row, active }
-const SEG = [
-  { k: 'chiang', name: CAND.chiang.name, color: CAND.chiang.color },
-  { k: 'chen', name: CAND.chen.name, color: CAND.chen.color },
-  { k: 'huang', name: CAND.huang.name, color: CAND.huang.color },
-  { k: 'und', name: '未表態（未決定＋不知道）', color: 'var(--mute)' }
-]
+const SEG = computed(() => {
+  const { KEYS, CAND, VOTER_META } = election.value
+  return [
+    ...KEYS.map(k => ({ k, name: CAND[k].name, color: CAND[k].color })),
+    { k: 'und', name: `未表態（${VOTER_META.undLabel}）`, color: 'var(--mute)' }
+  ]
+})
 
 function show(ev, row, active) {
   const [px, py] = d3.pointer(ev, wrap.value)
@@ -32,8 +33,8 @@ function draw() {
   const y = d3.scaleBand().domain(props.rows.map(r => r.label)).range([m.t, H - m.b]).padding(0.22)
   props.rows.forEach(r => {
     let acc = 0
-    const total = SEG.reduce((s, g) => s + r.pct[g.k], 0)
-    SEG.forEach(g => {
+    const total = SEG.value.reduce((s, g) => s + r.pct[g.k], 0)
+    SEG.value.forEach(g => {
       const v = (r.pct[g.k] / total) * 100
       svg.append('rect').attr('x', x(acc)).attr('y', y(r.label)).attr('width', Math.max(x(acc + v) - x(acc), 0)).attr('height', y.bandwidth())
         .attr('fill', g.color).attr('fill-opacity', g.k === 'und' ? 0.55 : 0.9)
@@ -54,7 +55,7 @@ function draw() {
   svg.append('g').selectAll('text').data([0, 25, 50, 75, 100]).join('text')
     .attr('x', x).attr('y', H - 8).attr('text-anchor', 'middle').text(d => d + '%')
 }
-onMounted(draw); watch(() => props.rows, draw)
+onMounted(draw); watch(() => [props.rows, election.value], draw)
 </script>
 
 <template>

@@ -29,23 +29,24 @@ const nameOf = f => {
   return p.TOWNNAME || p.T_Name || p.townname || p.name || p.NAME || p.districtName || ''
 }
 
+const uid = Math.random().toString(36).slice(2, 7)
 const outline = s => s.style('fill', '#fff').style('stroke', 'rgba(0,0,0,.45)').style('stroke-width', 3).style('paint-order', 'stroke')
 
-function label(g, x, y, c) {
+function label(g, x, y, c, big = 15, small = 12) {
   const t = g.append('text').attr('x', x).attr('y', y).attr('text-anchor', 'middle').style('pointer-events', 'none')
-  outline(t.append('tspan').attr('x', x).attr('dy', '-0.1em').style('font-size', '15px').style('font-weight', 700).text(c.name.replace('區', '')))
-  outline(t.append('tspan').attr('x', x).attr('dy', '1.35em').style('font-size', '12px').text(c.sub))
+  outline(t.append('tspan').attr('x', x).attr('dy', '-0.1em').style('font-size', big + 'px').style('font-weight', 700).text(c.name.replace('區', '')))
+  outline(t.append('tspan').attr('x', x).attr('dy', '1.35em').style('font-size', small + 'px').text(c.sub))
 }
 
 // 在 (x, y, w, h) 的範圍內畫 Treemap：三位候選人得票比例，面積＝比例
-function drawTreemap(g, tree, x, y, w, h) {
+function drawTreemap(g, tree, x, y, w, h, showText = true) {
   const root = d3.hierarchy({ children: tree }).sum(d => d.value).sort((a, b) => b.value - a.value)
   d3.treemap().size([w, h]).paddingInner(1.5).tile(d3.treemapSquarify)(root)
   root.leaves().forEach(n => {
     const rw = n.x1 - n.x0, rh = n.y1 - n.y0, d = n.data
     g.append('rect').attr('x', x + n.x0).attr('y', y + n.y0).attr('width', rw).attr('height', rh)
       .attr('rx', 2).attr('fill', d.color).attr('fill-opacity', 0.92)
-    const txt = rw >= 44 && rh >= 16 ? `${d.short} ${d.value.toFixed(0)}%` : rw >= 26 && rh >= 14 ? `${d.value.toFixed(0)}%` : ''
+    const txt = !showText ? '' : rw >= 44 && rh >= 16 ? `${d.short} ${d.value.toFixed(0)}%` : rw >= 26 && rh >= 14 ? `${d.value.toFixed(0)}%` : ''
     if (txt) outline(g.append('text').attr('x', x + n.x0 + rw / 2).attr('y', y + n.y0 + rh / 2 + 4).attr('text-anchor', 'middle')
       .style('font-size', '11px').style('font-weight', 600).style('pointer-events', 'none')).text(txt)
   })
@@ -54,18 +55,17 @@ function drawTreemap(g, tree, x, y, w, h) {
 function drawGeo(svg, W, H) {
   const proj = d3.geoMercator().fitSize([W - 10, H - 10], props.geo)
   const path = d3.geoPath(proj)
-  props.geo.features.forEach(f => {
+  props.geo.features.forEach((f, i) => {
     const n = nameOf(f)
     const c = props.cells.find(c => n.includes(c.name.replace('區', '')))
     if (!c) return
     const g = bind(svg.append('g').attr('transform', 'translate(5,5)'), c)
     const [cx, cy] = path.centroid(f)
     if (c.tree) {
-      g.append('path').attr('d', path(f)).attr('fill', 'var(--card)')
-        .attr('stroke', c.flag ? 'var(--bad)' : c.leaderColor).attr('stroke-width', c.flag ? 3 : 2.5).attr('stroke-dasharray', c.flag ? '5 3' : null)
-      g.append('text').attr('x', cx).attr('y', cy - 26).attr('text-anchor', 'middle').style('font-size', '13px').style('font-weight', 700)
-        .style('fill', 'var(--fg)').style('pointer-events', 'none').text(c.name.replace('區', ''))
-      drawTreemap(g, c.tree, cx - 32, cy - 20, 64, 46)
+      // 真實邊界版：行政區太小放不下 Treemap，改以領先者顏色填滿，標示「領先者＋得票率」；tooltip 仍可看全部數字
+      g.append('path').attr('d', path(f)).attr('fill', c.leaderColor).attr('fill-opacity', 0.6)
+        .attr('stroke', c.flag ? 'var(--bad)' : 'var(--card)').attr('stroke-width', c.flag ? 3 : 1.5).attr('stroke-dasharray', c.flag ? '5 3' : null)
+      label(g, cx, cy, c, 12, 11)
     } else {
       g.append('path').attr('d', path(f)).attr('fill', c.fill).attr('fill-opacity', c.opacity)
         .attr('stroke', c.flag ? 'var(--bad)' : 'var(--card)').attr('stroke-width', c.flag ? 3 : 1.5)
@@ -103,7 +103,7 @@ function draw() {
   const svg = d3.select(el.value)
   svg.selectAll('*').remove()
   hide()
-  const W = 540, H = 440
+  const W = 540, H = props.geo ? 600 : 440
   svg.attr('viewBox', `0 0 ${W} ${H}`)
   props.geo ? drawGeo(svg, W, H) : drawTiles(svg)
 }

@@ -1,5 +1,8 @@
 import { KEYS } from './polls'
 
+// 民調來源說明（畫面上的 tooltip、圖說使用）
+export const POLL_SRC = { short: 'TPOF', full: '台灣民意基金會', field: '11/5–7', unitLabel: '行政區', approxN: false }
+
 // 2022 台北市長選舉：12 行政區
 // votes：實際得票數 [蔣萬安, 陳時中, 黃珊珊]（ETtoday 2022 九合一選舉專區，中選會資料）
 // poll：台灣民意基金會 11/5–7 民調各區結果 [陳時中, 蔣萬安, 黃珊珊, 還不能決定, 不知道]（%），n＝該區樣本數
@@ -35,7 +38,28 @@ export const DISTRICTS = RAW.map(d => {
   return {
     name: d.name, col: d.col, row: d.row, votes, share, n: d.n,
     leader: sa[0], margin: share[sa[0]] - share[sa[1]],
-    pollRaw: raw, pollShare, pollLeader: sp[0], pollUnd: d.poll[3] + d.poll[4],
+    unitName: d.name, pollRaw: raw, pollShare, pollLeader: sp[0], pollUnd: d.poll[3] + d.poll[4],
+    mismatch: sp[0] !== sa[0],
     moe: 1.96 * Math.sqrt(0.25 / d.n) * 100   // 95% 信賴區間（p=0.5 的保守估計）
   }
 })
+
+// 比較單位：2022 的民調有 12 區各自的數字，所以比較單位就是行政區
+export const UNITS = DISTRICTS
+
+export const DISTRICT_META = {
+  sub: '2022 台北市長選舉｜12 行政區實際開票 vs 台灣民意基金會民調（11/5–7 訪問）的分區推估',
+  baseNote: '藍營傳統優勢區（文山、大安）與綠營較強區（大同、士林）的基本盤差異。',
+  sumLabel: '三人合計',
+  figPoll: '民調推估（TPOF，三人合計＝100%）',
+  figActual: '實際開票（三人合計＝100%）',
+  tableTitle: '民調領先 vs 實際領先',
+  sources: '資料來源：台灣民意基金會 2022-11-10 記者會書面資料（各區民調）；ETtoday 2022 九合一選舉專區（各區開票）。'
+}
+
+// 第 2 頁備註（除了由資料自動算出的兩條之外的說明）
+export const districtNotes = units => [
+  '實際開票：蔣萬安在 11 區領先，陳時中只贏大同區（士林區僅差 439 票），黃珊珊沒有任何一區第一。',
+  `民調領先者與實際不同的區：${units.filter(d => d.mismatch).map(d => d.name).join('、')}。`,
+  `黃珊珊的落差最明顯：12 區中有 9 區的民調推估高於實際得票；中山、萬華兩區則是民調偏低，其中中山區民調僅約 ${units.find(d => d.name === '中山區').pollShare.huang.toFixed(0)}%，實際 ${units.find(d => d.name === '中山區').share.huang.toFixed(0)}%。`
+]

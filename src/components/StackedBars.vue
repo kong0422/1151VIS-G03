@@ -3,23 +3,27 @@ import { ref, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
 import { useTip } from '../utils/useTip'
 import ChartTip from './ChartTip.vue'
-import { KEYS, CAND } from '../data/polls'
+import { election } from '../store/election'
 
 const props = defineProps({ rows: { type: Array, required: true } })
 const el = ref(null)
 const wrap = ref(null)
 const { tip, show, hide } = useTip(wrap)
 
-const tipOf = (r, active) => ({
-  title: r.name, sub: '實際開票（三人合計＝100%）',
+const tipOf = (r, active) => {
+  const { KEYS, CAND, DISTRICT_META } = election.value
+  return {
+  title: r.name, sub: `實際開票（${DISTRICT_META.sumLabel}＝100%）`,
   rows: KEYS.map(k => ({ color: CAND[k].color, label: CAND[k].name, value: `${r.share[k].toFixed(1)}%`, extra: `${r.votes[k].toLocaleString()} 票`, bold: k === active })),
   notes: [`領先：${CAND[r.leader].name}，領先第二名 ${r.margin.toFixed(1)} 點`]
-})
+  }
+}
 
 function draw() {
   const svg = d3.select(el.value)
   svg.selectAll('*').remove()
   hide()
+  const { KEYS, CAND } = election.value
   const rows = [...props.rows].sort((a, b) => b.share.chiang - a.share.chiang)
   const W = 920, rh = 30, m = { t: 8, r: 10, b: 28, l: 56 }, H = m.t + m.b + rows.length * rh
   svg.attr('viewBox', `0 0 ${W} ${H}`)
@@ -45,7 +49,7 @@ function draw() {
     .attr('x', x).attr('y', H - 8).attr('text-anchor', 'middle').text(d => d + '%')
 }
 onMounted(draw)
-watch(() => props.rows, draw)
+watch(() => [props.rows, election.value], draw)
 </script>
 
 <template>

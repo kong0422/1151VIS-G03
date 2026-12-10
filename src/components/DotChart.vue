@@ -3,7 +3,7 @@ import { ref, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
 import { useTip } from '../utils/useTip'
 import ChartTip from './ChartTip.vue'
-import { KEYS, CAND, ACTUAL } from '../data/polls'
+import { election } from '../store/election'
 import { fmt } from '../utils/stats'
 
 const props = defineProps({ rows: { type: Array, required: true } }) // 已排序
@@ -11,20 +11,24 @@ const el = ref(null)
 const wrap = ref(null)
 const { tip, show, hide } = useTip(wrap)
 
-const tipOf = (r, k) => ({
+const tipOf = (r, k) => {
+  const { CAND, ACTUAL, KEYS } = election.value
+  return {
   title: `${r.name}｜${CAND[k].name}`, sub: `訪問／公布：${r.field}`,
   rows: [
     { color: CAND[k].color, label: '民調', value: `${r.v[k].toFixed(2)}%` },
     { label: '實際開票', value: `${ACTUAL[k]}%` },
     { label: '誤差', value: `${fmt(r.err[k])} pp`, extra: r.err[k] > 0 ? '高估' : '低估', bold: true }
   ],
-  notes: [`此機構三位候選人的平均絕對誤差 ${r.mae.toFixed(2)} pp`]
-})
+  notes: [`此機構${KEYS.length === 2 ? '兩' : '三'}位候選人的平均絕對誤差 ${r.mae.toFixed(2)} pp`]
+  }
+}
 
 function draw() {
   const svg = d3.select(el.value)
   svg.selectAll('*').remove()
   hide()
+  const { KEYS, CAND } = election.value
   const W = 920, H = 380, m = { t: 16, r: 10, b: 34, l: 46 }
   svg.attr('viewBox', `0 0 ${W} ${H}`)
   const lim = Math.ceil(d3.max(props.rows, r => d3.max(KEYS, k => Math.abs(r.err[k])))) + 1
@@ -45,7 +49,7 @@ function draw() {
     const cx = x(r.short) + x.bandwidth() / 2
     svg.append('text').attr('x', cx).attr('y', H - 12).attr('text-anchor', 'middle').text(r.short)
     KEYS.forEach((k, i) => {
-      const px = cx + (i - 1) * Math.min(18, x.bandwidth() / 3.2)
+      const px = cx + (i - (KEYS.length - 1) / 2) * Math.min(18, x.bandwidth() / 3.2)
       svg.append('line').attr('x1', px).attr('x2', px).attr('y1', y(0)).attr('y2', y(r.err[k]))
         .attr('stroke', CAND[k].color).attr('stroke-width', 2).attr('opacity', 0.5)
       const dot = svg.append('circle').attr('cx', px).attr('cy', y(r.err[k])).attr('r', 6.5).attr('fill', CAND[k].color).style('pointer-events', 'none')
@@ -59,7 +63,7 @@ function draw() {
 }
 
 onMounted(draw)
-watch(() => props.rows, draw)
+watch(() => [props.rows, election.value], draw)
 </script>
 
 <template>

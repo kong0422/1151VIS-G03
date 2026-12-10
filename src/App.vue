@@ -1,5 +1,6 @@
 <script setup>
 import { pages } from './router'
+import ElectionSwitch from './components/ElectionSwitch.vue'
 </script>
 
 <template>
@@ -8,6 +9,8 @@ import { pages } from './router'
       <router-link v-for="p in pages" :key="p.name" :to="p.path">{{ p.label }}</router-link>
     </nav>
   </header>
+
+  <ElectionSwitch />
 
   <main>
     <router-view />

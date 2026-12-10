@@ -1,24 +1,44 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { mean } from 'd3'
-import { KEYS, CAND, ACTUAL, META } from '../data/polls'
-import { buildRows, fmt, signClass, actualMargin } from '../utils/stats'
+import { election as E } from '../store/election'
+import { buildRows, fmt, signClass } from '../utils/stats'
 import BarChart from '../components/BarChart.vue'
 import DotChart from '../components/DotChart.vue'
+import KpiCard from '../components/KpiCard.vue'
 
 const isDev = import.meta.env.DEV
 const mode = ref('norm')
+const KEYS = computed(() => E.value.KEYS)
+const CAND = computed(() => E.value.CAND)
+const META = computed(() => E.value.META)
 const rows = computed(() => buildRows(mode.value))
 const sorted = computed(() => [...rows.value].sort((a, b) => a.mae - b.mae))
 const best = computed(() => sorted.value[0])
 const worst = computed(() => sorted.value.at(-1))
-const bias = computed(() => KEYS.map(k => ({ k, mean: mean(rows.value, r => r.err[k]) })))
+const bias = computed(() => KEYS.value.map(k => ({ k, mean: mean(rows.value, r => r.err[k]) })))
 const undecidedRange = computed(() => {
   const u = rows.value.map(r => r.undecided)
   return `${Math.min(...u).toFixed(0)}–${Math.max(...u).toFixed(0)}`
 })
 
-const actualText = KEYS.map(k => `${CAND[k].short} ${ACTUAL[k]}%`).join('、')
+const modeText = computed(() => mode.value === 'norm' ? `排除未表態（${META.value.sumLabel}＝100%）` : '原始民調數字（含未表態）')
+const firmTip = (r, why) => ({
+  title: r.name, sub: `${why}｜口徑：${modeText.value}`,
+  rows: [
+    ...KEYS.value.map(k => ({ color: CAND.value[k].color, label: CAND.value[k].plain, value: `${r.v[k].toFixed(1)}%`, extra: `誤差 ${fmt(r.err[k])}` })),
+    { label: 'MAE', value: `${r.mae.toFixed(2)} pp` }
+  ],
+  notes: ['MAE＝各候選人「民調−實際」誤差絕對值的平均；越小越準。']
+})
+const bestTip = computed(() => firmTip(best.value, '平均絕對誤差最小'))
+const worstTip = computed(() => firmTip(worst.value, '平均絕對誤差最大'))
+const biasTip = k => ({
+  title: `${CAND.value[k].name}：各家誤差`, sub: `平均偏差＝各家（民調−實際）的平均｜口徑：${modeText.value}`,
+  rows: sorted.value.map(r => ({ label: r.short, value: `${fmt(r.err[k])} pp`, extra: r.err[k] > 0 ? '高估' : '低估' })),
+  notes: [`實際得票率 ${E.value.ACTUAL[k]}%；正值＝平均被高估、負值＝被低估`]
+})
+const actualText = computed(() => KEYS.value.map(k => `${CAND.value[k].short} ${E.value.ACTUAL[k]}%`).join('、'))
 </script>
 
 <template>
@@ -28,20 +48,17 @@ const actualText = KEYS.map(k => `${CAND[k].short} ${ACTUAL[k]}%`).join('、')
 
     <section class="card">
       <div class="kpis">
-        <div class="kpi"><span>最接近實際開票</span><b>{{ best.name }}</b><span>MAE {{ best.mae.toFixed(2) }} pp</span></div>
-        <div class="kpi"><span>落差最大</span><b>{{ worst.name }}</b><span>MAE {{ worst.mae.toFixed(2) }} pp</span></div>
-        <div v-for="b in bias" :key="b.k" class="kpi">
-          <span>各家平均偏差：{{ CAND[b.k].name }}</span>
-          <b :class="signClass(b.mean)">{{ fmt(b.mean) }} pp</b>
-          <span>{{ b.mean > 0 ? '平均而言被高估' : '平均而言被低估' }}</span>
-        </div>
+        <KpiCard label="最接近實際開票" :value="best.name" :sub="`MAE ${best.mae.toFixed(2)} pp`" :tip="bestTip" />
+        <KpiCard label="落差最大" :value="worst.name" :sub="`MAE ${worst.mae.toFixed(2)} pp`" :tip="worstTip" />
+        <KpiCard v-for="b in bias" :key="b.k" :label="`各家平均偏差：${CAND[b.k].name}`" :value="`${fmt(b.mean)} pp`"
+          :value-class="signClass(b.mean)" :sub="b.mean > 0 ? '平均而言被高估' : '平均而言被低估'" :tip="biasTip(b.k)" />
       </div>
       <div class="toggle" role="group">
-        <button :class="{ on: mode === 'norm' }" @click="mode = 'norm'">排除未表態（三人合計＝100%）</button>
+        <button :class="{ on: mode === 'norm' }" @click="mode = 'norm'">排除未表態（{{ META.sumLabel }}＝100%）</button>
         <button :class="{ on: mode === 'raw' }" @click="mode = 'raw'">原始民調數字</button>
       </div>
       <p class="note">
-        實際得票率：{{ actualText }}（三人合計 99.36%）。
+        實際得票率：{{ actualText }}（{{ META.actualNote }}）。
         民調含未表態者（約 {{ undecidedRange }}%），原始數字不宜直接與開票結果相減。
       </p>
     </section>
@@ -61,7 +78,7 @@ const actualText = KEYS.map(k => `${CAND[k].short} ${ACTUAL[k]}%`).join('、')
 
     <section class="card scroll">
       <h2>誤差排名</h2>
-      <p class="sub">依平均絕對誤差（MAE）由小到大排序；目前口徑：{{ mode === 'norm' ? '排除未表態（三人合計＝100%）' : '原始民調數字（含未表態）' }}。</p>
+      <p class="sub">依平均絕對誤差（MAE）由小到大排序；目前口徑：{{ mode === 'norm' ? `排除未表態（${META.sumLabel}＝100%）` : '原始民調數字（含未表態）' }}。</p>
       <table>
         <thead>
           <tr>
@@ -90,11 +107,7 @@ const actualText = KEYS.map(k => `${CAND[k].short} ${ACTUAL[k]}%`).join('、')
     <section class="card">
       <h2>備註</h2>
       <ul>
-        <li>誤差方向與大小隨「是否排除未表態」而改變；各家未表態比例差異很大（蓋洛普約 27%，自由時報約 12%）。</li>
-        <li>各家訪問日期與抽樣方式不同（市話／手機雙底冊、簡訊連結網路問卷等），部分機構未在彙整報導中列出訪問日期，欄位以公布日期代替。</li>
-        <li>選民可能在最後階段策略投票（所謂「棄保」），封關後到投票日仍有十天，封關民調無法反映這段時間的變化。</li>
-        <li>單次選舉的比較不足以推論機構的長期系統性偏誤。</li>
-        <li>資料來源：壹蘋新聞網、中時新聞網、TVBS 等媒體彙整報導；實際得票率來自中選會，經今周刊、天下等報導交叉核對。</li>
+        <li v-for="(t, i) in E.POLL_NOTES" :key="i">{{ t }}</li>
       </ul>
     </section>
   </div>
