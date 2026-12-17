@@ -104,11 +104,11 @@ const actualText = computed(() => KEYS.value.map(k => `${CAND.value[k].short} ${
       <!-- <p class="note">依平均絕對誤差（MAE）由小到大排序；單位：百分點（pp）。{{ META.marginLabel }}＝民調的蔣−陳差距，減去實際差距 {{ actualMargin.toFixed(2) }} pp。</p> -->
     </section>
 
-    <section class="card">
-      <h2>備註</h2>
-      <ul>
-        <li v-for="(t, i) in E.POLL_NOTES" :key="i">{{ t }}</li>
-      </ul>
-    </section>
+    <!-- <section class="card"> -->
+    <!--   <h2>備註</h2> -->
+    <!--   <ul> -->
+    <!--     <li v-for="(t, i) in E.POLL_NOTES" :key="i">{{ t }}</li> -->
+    <!--   </ul> -->
+    <!-- </section> -->
   </div>
 </template>

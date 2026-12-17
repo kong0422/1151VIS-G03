@@ -61,17 +61,17 @@ const notes = computed(() => E.value.voterNotes())
       <Heatmap :groups="heatGroups" />
     </section>
 
-    <section class="card">
-      <h2>{{ E.VOTER_META.trendTitle }}</h2>
-      <p class="sub">{{ E.TREND_NOTE }}</p>
-      <TrendLines />
-    </section>
-
-    <section class="card">
-      <h2>備註</h2>
-      <ul>
-        <li v-for="(t, i) in notes" :key="i" v-html="t"></li>
-      </ul>
-    </section>
+    <!-- <section class="card"> -->
+    <!--   <h2>{{ E.VOTER_META.trendTitle }}</h2> -->
+    <!--   <p class="sub">{{ E.TREND_NOTE }}</p> -->
+    <!--   <TrendLines /> -->
+    <!-- </section> -->
+    <!--  -->
+    <!-- <section class="card"> -->
+    <!--   <h2>備註</h2> -->
+    <!--   <ul> -->
+    <!--     <li v-for="(t, i) in notes" :key="i" v-html="t"></li> -->
+    <!--   </ul> -->
+    <!-- </section> -->
   </div>
 </template>

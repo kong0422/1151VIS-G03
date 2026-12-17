@@ -167,12 +167,12 @@ const f = v => (v > 0 ? '+' : '') + v.toFixed(1)
       <p class="note">單位：百分點（pp）。「民調領先」「實際領先」以候選人顏色的文字標示；民調領先者與實際不同時，文字外圍會加橘色虛線框。</p>
     </section>
 
-    <section class="card">
-      <h2>備註</h2>
-      <ul>
-        <li v-for="(t, i) in notes" :key="i">{{ t }}</li>
-        <li>{{ DM.sources }}</li>
-      </ul>
-    </section>
+    <!-- <section class="card"> -->
+    <!--   <h2>備註</h2> -->
+    <!--   <ul> -->
+    <!--     <li v-for="(t, i) in notes" :key="i">{{ t }}</li> -->
+    <!--     <li>{{ DM.sources }}</li> -->
+    <!--   </ul> -->
+    <!-- </section> -->
   </div>
 </template>
