@@ -5,7 +5,7 @@ import * as voters from './voters'
 const DISTRICT_SOURCES = [{
   key: 'tpof', label: '台灣民意基金會 11/5–7（12 行政區）',
   DISTRICTS: districts.DISTRICTS, UNITS: districts.UNITS, POLL_SRC: districts.POLL_SRC,
-  DISTRICT_META: districts.DISTRICT_META, districtNotes: districts.districtNotes
+  DISTRICT_META: districts.DISTRICT_META
 }]
 
 export default {

@@ -4,10 +4,8 @@ import { election as E } from '../store/election'
 import Stacked100 from '../components/Stacked100.vue'
 import Heatmap from '../components/Heatmap.vue'
 import SwingBars from '../components/SwingBars.vue'
-import TrendLines from '../components/TrendLines.vue'
 import KpiCard from '../components/KpiCard.vue'
 
-const isDev = import.meta.env.DEV
 const title = '選民結構交叉分析與「潛在動搖票」定位'
 const DIMS = computed(() => E.value.DIMS)
 const dimKey = ref('age')
@@ -29,7 +27,6 @@ const swingRows = computed(() => {
 })
 const heatGroups = computed(() => DIMS.value.map(d => ({ label: d.label, rows: d.rows })))
 const kpis = computed(() => E.value.voterKpis())
-const notes = computed(() => E.value.voterNotes())
 </script>
 
 <template>
@@ -60,18 +57,5 @@ const notes = computed(() => E.value.voterNotes())
       <p class="sub">顏色越深＝比例越高；＊＝樣本數少於 50。</p>
       <Heatmap :groups="heatGroups" />
     </section>
-
-    <!-- <section class="card"> -->
-    <!--   <h2>{{ E.VOTER_META.trendTitle }}</h2> -->
-    <!--   <p class="sub">{{ E.TREND_NOTE }}</p> -->
-    <!--   <TrendLines /> -->
-    <!-- </section> -->
-    <!--  -->
-    <!-- <section class="card"> -->
-    <!--   <h2>備註</h2> -->
-    <!--   <ul> -->
-    <!--     <li v-for="(t, i) in notes" :key="i" v-html="t"></li> -->
-    <!--   </ul> -->
-    <!-- </section> -->
   </div>
 </template>

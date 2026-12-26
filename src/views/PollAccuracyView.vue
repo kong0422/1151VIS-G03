@@ -7,7 +7,6 @@ import BarChart from '../components/BarChart.vue'
 import DotChart from '../components/DotChart.vue'
 import KpiCard from '../components/KpiCard.vue'
 
-const isDev = import.meta.env.DEV
 const mode = ref('norm')
 const KEYS = computed(() => E.value.KEYS)
 const CAND = computed(() => E.value.CAND)
@@ -85,7 +84,6 @@ const actualText = computed(() => KEYS.value.map(k => `${CAND.value[k].short} ${
             <th>排名</th><th>民調機構</th><th>訪問／公布日期</th>
             <template v-for="k in KEYS" :key="k"><th>{{ CAND[k].short }} 民調</th><th>{{ CAND[k].short }} 誤差</th></template>
             <th>MAE</th>
-            <!-- <th>{{ META.marginLabel }}</th> -->
           </tr>
         </thead>
         <tbody>
@@ -96,19 +94,10 @@ const actualText = computed(() => KEYS.value.map(k => `${CAND.value[k].short} ${
               <td :class="signClass(r.err[k])">{{ fmt(r.err[k]) }}</td>
             </template>
             <td><b>{{ r.mae.toFixed(2) }}</b></td>
-            <!-- <td :class="signClass(r.marginErr)">{{ fmt(r.marginErr) }}</td> -->
           </tr>
         </tbody>
       </table>
       <p class="note">依平均絕對誤差（MAE）由小到大排序；單位：百分點（pp）。</p>
-      <!-- <p class="note">依平均絕對誤差（MAE）由小到大排序；單位：百分點（pp）。{{ META.marginLabel }}＝民調的蔣−陳差距，減去實際差距 {{ actualMargin.toFixed(2) }} pp。</p> -->
     </section>
-
-    <!-- <section class="card"> -->
-    <!--   <h2>備註</h2> -->
-    <!--   <ul> -->
-    <!--     <li v-for="(t, i) in E.POLL_NOTES" :key="i">{{ t }}</li> -->
-    <!--   </ul> -->
-    <!-- </section> -->
   </div>
 </template>

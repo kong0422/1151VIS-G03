@@ -53,13 +53,5 @@ export const DISTRICT_META = {
   sumLabel: '三人合計',
   figPoll: '民調推估（TPOF，三人合計＝100%）',
   figActual: '實際開票（三人合計＝100%）',
-  tableTitle: '民調領先 vs 實際領先',
-  sources: '資料來源：台灣民意基金會 2022-11-10 記者會書面資料（各區民調）；ETtoday 2022 九合一選舉專區（各區開票）。'
+  tableTitle: '民調領先 vs 實際領先'
 }
-
-// 第 2 頁備註（除了由資料自動算出的兩條之外的說明）
-export const districtNotes = units => [
-  '實際開票：蔣萬安在 11 區領先，陳時中只贏大同區（士林區僅差 439 票），黃珊珊沒有任何一區第一。',
-  `民調領先者與實際不同的區：${units.filter(d => d.mismatch).map(d => d.name).join('、')}。`,
-  `黃珊珊的落差最明顯：12 區中有 9 區的民調推估高於實際得票；中山、萬華兩區則是民調偏低，其中中山區民調僅約 ${units.find(d => d.name === '中山區').pollShare.huang.toFixed(0)}%，實際 ${units.find(d => d.name === '中山區').share.huang.toFixed(0)}%。`
-]

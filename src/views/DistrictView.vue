@@ -6,7 +6,6 @@ import DistrictMap from '../components/DistrictMap.vue'
 import StackedBars from '../components/StackedBars.vue'
 import KpiCard from '../components/KpiCard.vue'
 
-const isDev = import.meta.env.DEV
 const title = '行政區選票基本盤與民調空間分異的對比'
 const geoData = ref(null)   // 若有 public/data/taipei-districts.geojson 則載入真實邊界
 const mapStyle = ref('geo')  // geo＝真實行政區邊界｜tile＝示意方塊圖
@@ -97,7 +96,6 @@ const maeTip = k => ({
     .map(u => ({ label: u.name, value: `${f(u.pollShare[k] - u.share[k])} pp`, extra: `民調 ${u.pollShare[k].toFixed(1)}%／實際 ${u.share[k].toFixed(1)}%` }))
 })
 const barRows = computed(() => [...DISTRICTS.value])
-const notes = computed(() => S.value.districtNotes(UNITS.value))
 const f = v => (v > 0 ? '+' : '') + v.toFixed(1)
 
 </script>
@@ -166,13 +164,5 @@ const f = v => (v > 0 ? '+' : '') + v.toFixed(1)
       </table>
       <p class="note">單位：百分點（pp）。「民調領先」「實際領先」以候選人顏色的文字標示；民調領先者與實際不同時，文字外圍會加橘色虛線框。</p>
     </section>
-
-    <!-- <section class="card"> -->
-    <!--   <h2>備註</h2> -->
-    <!--   <ul> -->
-    <!--     <li v-for="(t, i) in notes" :key="i">{{ t }}</li> -->
-    <!--     <li>{{ DM.sources }}</li> -->
-    <!--   </ul> -->
-    <!-- </section> -->
   </div>
 </template>

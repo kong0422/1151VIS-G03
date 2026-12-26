@@ -52,31 +52,14 @@ export const PARTY_OTHER = {
 // 「佔全體未表態者的比例」＝該群體未表態人數 ÷ 全體未表態人數
 export const swing = r => (r.pct.und * r.n) / (OVERALL.und * N) * 100
 
-// TVBS 民調中心歷次台北市長民調的年齡層交叉分析（有投票意願者）
-// 8/26、10/2：取自 TVBS 原始報告 PDF 表 2-1（10/2 這波訪問時間為 9/29–10/2）
-//   https://cc.tvbs.com.tw/portal/file/poll_center/2022/20221004/077c771c5fb55fda6ef652a0716b118a.pdf
-// 11/1、11/15：取自新聞報導（日期為報導日期，未核對訪問日期）
-export const TREND_DEFAULT = ['20–29 歲：蔣萬安', '20–29 歲：陳時中', '20–29 歲：黃珊珊', '30–39 歲：黃珊珊']
-export const TREND_NOTE = '20–29 歲對黃珊珊的支持度從 33% 一路升到封關前的 56%；30–39 歲對黃珊珊則在 11/1 大幅下滑，同期蔣萬安、陳時中回升。'
-export const TREND_LEGEND = '顏色＝候選人（藍：蔣萬安、綠：陳時中、黃：黃珊珊）；實線＝20–29 歲，虛線＝30–39 歲。'
 export const VOTER_META = {
   sub: '2022 台北市長選舉｜台灣民意基金會民調（11/5–7，n=1,069）的交叉分析',
-  undLabel: '還不能決定＋不知道',
-  trendTitle: '支持傾向的轉變：TVBS 年齡層趨勢'
+  undLabel: '還不能決定＋不知道'
 }
-export const TREND_X = ['8/26', '10/2', '11/1', '11/15']
-export const TREND = [
-  { name: '20–29 歲：黃珊珊', color: 'var(--c3)', dash: null, y: [33, 35, 43, 56] },
-  { name: '20–29 歲：蔣萬安', color: 'var(--c1)', dash: null, y: [28, 27, 21, 16] },
-  { name: '20–29 歲：陳時中', color: 'var(--c2)', dash: null, y: [33, 24, 21, 20] },
-  { name: '30–39 歲：黃珊珊', color: 'var(--c3)', dash: '6 4', y: [47, 47, 28, 31] },
-  { name: '30–39 歲：蔣萬安', color: 'var(--c1)', dash: '6 4', y: [17, 28, 32, 31] },
-  { name: '30–39 歲：陳時中', color: 'var(--c2)', dash: '6 4', y: [25, 20, 32, 25] }
-]
 
 const find = (key, test) => DIMS.find(d => d.key === key).rows.find(test)
 
-// 第 3 頁摘要卡片與備註（內容依本選舉資料自動帶入數字）
+// 第 3 頁摘要卡片（內容依本選舉資料自動帶入數字）
 export const voterKpis = () => {
   const neutral = find('party', r => r.label.startsWith('沒特別'))
   const tpp = find('party', r => r.label.startsWith('民眾黨'))
@@ -90,15 +73,5 @@ export const voterKpis = () => {
       tip: { title: '民眾黨支持者的投票傾向', rows: [{ color: 'var(--c3)', label: '黃珊珊', value: `${tpp.pct.huang}%` }, { color: 'var(--c1)', label: '蔣萬安', value: `${tpp.pct.chiang}%` }, { color: 'var(--c2)', label: '陳時中', value: `${tpp.pct.chen}%` }, { label: '未表態', value: `${tpp.pct.und}%` }], notes: [`n=${tpp.n}`] } },
     { label: '黃珊珊支持最高年齡層（n≥100）', value: youngTop.label, sub: `${youngTop.pct.huang.toFixed(1)}%`,
       tip: { title: '各年齡層挺黃珊珊的比例（n≥100）', rows: DIMS.find(d => d.key === 'age').rows.filter(r => r.n >= 100).map(r => ({ label: r.label, value: `${r.pct.huang.toFixed(1)}%`, extra: `n=${r.n}` })), notes: ['20–24 歲 n=63（未達 100）未列入比較'] } }
-  ]
-}
-export const voterNotes = () => {
-  const neutral = find('party', r => r.label.startsWith('沒特別'))
-  return [
-    `<b>最大的動搖票是中性選民。</b>沒特別支持任何政黨的選民未表態比例高達 ${neutral.pct.und.toFixed(0)}%，貢獻了全體未表態者的 ${swing(neutral).toFixed(0)}%；已決定者中，他們略偏向黃珊珊（${neutral.pct.huang.toFixed(1)}%）。`,
-    '<b>政黨傾向決定了大半的票。</b>民進黨、國民黨支持者分別有 72.8%、84.2% 挺自家候選人；民眾黨支持者有 59.4% 挺黃、28.0% 挺蔣，是兩人爭奪的對象。',
-    '<b>年齡呈現明顯的世代分野。</b>25–44 歲黃珊珊領先，65 歲以上只有 5.8% 支持黃，陳時中與蔣萬安幾乎平分。',
-    '<b>教育程度：</b>大學及以上黃珊珊領先（34.7%）；高中職、專科蔣萬安領先；小學及以下陳時中領先但未表態高達 33.7%。',
-    '資料來源：台灣民意基金會 2022-11-10 記者會書面資料（交叉分析）；TVBS 民調中心歷次台北市長民調（新聞報導整理）。'
   ]
 }
