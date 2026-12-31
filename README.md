@@ -4,8 +4,10 @@
 
 - **小組成員：** 415085085 吳偉臣、415085097 黃宏霖、413085108 張亦筠
 - **線上展示：** <https://kong0422.github.io/1151VIS-G03/>
+- **簡報：** <https://docs.google.com/presentation/d/1F-aPLXcjsM49OG8D2vi44HWExhmawPaT/edit?rtpof=true&sd=true>
 - **GitHub 專案：** <https://github.com/kong0422/1151VIS-G03>
 - **YouTube 影片：** <https://youtu.be/TBJQ4k_8mx8>
+
 
 這個專案拿台北市長選舉的封關民調和實際開票結果做比較，用 **Vue 3 + D3.js v7** 做成三頁互動式 Dashboard。資料涵蓋兩屆選舉：
 
